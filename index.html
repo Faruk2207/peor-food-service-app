@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEOR Food Service — অর্ডার ও ক্যাটালগ</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f6f7f5; color: #1f2937; }
+    header { background: #14532d; color: #fff; padding: 18px 20px; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; margin-top: 10px; font-weight: 500; }
+    input, textarea, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-family: inherit; }
+    button { background: #15803d; color: #fff; border: none; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    button:hover { background: #166534; }
+    .product-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #fafafa; }
+    .msg { margin-top: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2 style="margin:0;">PEOR Food Service</h2>
+    <p style="margin:4px 0 0;">খাঁটি ও ঐতিহ্যবাহী খাদ্যপণ্য — অনলাইন অর্ডার পোর্টাল</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h3 style="margin-top:0;">আমাদের পণ্যসমূহ</h3>
+      <div id="product-list" class="grid">লোড হচ্ছে...</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">অর্ডার ফর্ম</h3>
+      <form id="order-form">
+        <label>আপনার নাম
+          <input type="text" id="customer_name" required placeholder="যেমন: মো. করিম" />
+        </label>
+        <label>মোবাইল নম্বর
+          <input type="text" id="phone" required placeholder="01XXXXXXXXX" />
+        </label>
+        <label>ঠিকানা
+          <textarea id="address" rows="2" required placeholder="গ্রাম/মহল্লা, থানা, জেলা"></textarea>
+        </label>
+        <label>পণ্য ও পরিমাণ
+          <textarea id="items_text" rows="2" required placeholder="যেমন: সরিষার তেল ২ লিটার, লাল চাল ৫ কেজি"></textarea>
+        </label>
+        <button type="submit">অর্ডার সাবমিট করুন</button>
+        <div id="form-msg" class="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://udapleadrhebdswprsos.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_vS5IH-sTcvIs_JNqovSgzg_pUSjUoU3';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const productList = document.getElementById('product-list');
+    const orderForm = document.getElementById('order-form');
+    const formMsg = document.getElementById('form-msg');
+
+    async function loadProducts() {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_active', true)
+        .order('name');
+
+      if (error) {
+        productList.innerHTML = 'পণ্য তালিকা লোড করা যায়নি। URL ও Key চেক করুন।';
+        return;
+      }
+      if (!data || data.length === 0) {
+        productList.innerHTML = 'এখনো কোনো পণ্য যুক্ত করা হয়নি।';
+        return;
+      }
+      productList.innerHTML = data.map((p) => `
+        <div class="product-card">
+          <strong>${p.name}</strong>
+          <div>মূল্য: ৳${p.price} / ${p.unit || 'unit'}</div>
+        </div>
+      `).join('');
+    }
+
+    orderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formMsg.style.color = '#334155';
+      formMsg.textContent = 'অর্ডার পাঠানো হচ্ছে...';
+
+      const payload = {
+        customer_name: document.getElementById('customer_name').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        items: [{ summary: document.getElementById('items_text').value.trim() }],
+        total_amount: 0,
+        status: 'Pending'
+      };
+
+      const { error } = await supabase.from('orders').insert([payload]);
+      if (error) {
+        formMsg.style.color = '#b91c1c';
+        formMsg.textContent = 'অর্ডার সেভ হয়নি: ' + error.message;
+      } else {
+        formMsg.style.color = '#15803d';
+        formMsg.textContent = 'ধন্যবাদ! আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে।';
+        orderForm.reset();
+      }
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
