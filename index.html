@@ -37,7 +37,7 @@
     </div></section>
 
     <section class="section" id="products"><div class="wrap">
-      <div class="section-head"><div><h2>আমাদের পণ্যসমূহ</h2><p id="productsStatus" class="muted">Supabase থেকে পণ্য লোড হচ্ছে...</p></div></div>
+      <div class="section-head"><div><h2>আমাদের পণ্যসমূহ</h2><p id="productsStatus" class="muted">পণ্য লোড হচ্ছে...</p></div></div>
       <div class="filters">
         <input id="searchProduct" class="field" placeholder="পণ্যের নাম বা সিরিয়াল লিখে খুঁজুন..." oninput="renderProducts()">
         <select id="categoryFilter" class="field" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select>
@@ -79,24 +79,43 @@
 
   <footer class="footer"><div class="wrap">PEOR Food Service — More Than Organic</div></footer>
 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
+  <script>
     const SUPABASE_URL = "https://udapleadfhebdswwprsos.supabase.co";
     const SUPABASE_ANON_KEY = "Sb_publishable_vS5IH-sTcvIs_JNqovSgzg_pUSjUoU3";
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const districts = ["লালমনিরহাট","রংপুর","ঢাকা","চট্টগ্রাম","রাজশাহী","খুলনা","বরিশাল","সিলেট","ময়মনসিংহ","কুমিল্লা","গাজীপুর","নারায়ণগঞ্জ","বগুড়া","দিনাজপুর","নীলফামারী","কুড়িগ্রাম","গাইবান্ধা","ঠাকুরগাঁও","পঞ্চগড়","জয়পুরহাট","নওগাঁ","নাটোর","পাবনা","সিরাজগঞ্জ","চাঁপাইনবাবগঞ্জ","যশোর","কুষ্টিয়া","সাতক্ষীরা","ফরিদপুর","টাঙ্গাইল","জামালপুর","শেরপুর","নেত্রকোণা","কিশোরগঞ্জ","মানিকগঞ্জ","মুন্সীগঞ্জ","রাজবাড়ী","মাদারীপুর","শরীয়তপুর","গোপালগঞ্জ","ব্রাহ্মণবাড়িয়া","চাঁদপুর","লক্ষ্মীপুর","নোয়াখালী","ফেনী","কক্সবাজার","খাগড়াছড়ি","রাঙামাটি","বান্দরবান","হবিগঞ্জ","মৌলভীবাজার","সুনামগঞ্জ","বাগেরহাট","ঝিনাইদহ","মাগুরা","নড়াইল","চুয়াডাঙ্গা","মেহেরপুর","বরগুনা","ভোলা","ঝালকাঠি","পটুয়াখালী","পিরোজপুর"];
-    const $ = id => document.getElementById(id);
-    districts.forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; $("district").append(o); });
+    const fallbackProducts = [
+      {id:"p1",serial:"01",name:"হলুদ গুঁড়া",category:"মসলা",description:"১০০% খাঁটি ও অর্গানিক।",packages:[{label:"২৫০ গ্রাম",value:250,price:120},{label:"৫০০ গ্রাম",value:500,price:230},{label:"১ কেজি",value:1000,price:440}]},
+      {id:"p2",serial:"02",name:"মরিচ গুঁড়া",category:"মসলা",description:"১০০% খাঁটি ও অর্গানিক।",packages:[{label:"২৫০ গ্রাম",value:250,price:145},{label:"৫০০ গ্রাম",value:500,price:280},{label:"১ কেজি",value:1000,price:560}]},
+      {id:"p3",serial:"03",name:"জিরা গুঁড়া",category:"মসলা",description:"১০০% খাঁটি ও অর্গানিক।",packages:[{label:"২৫০ গ্রাম",value:250,price:310},{label:"৫০০ গ্রাম",value:500,price:600}]},
+      {id:"p4",serial:"04",name:"ধনিয়া গুঁড়া",category:"মসলা",description:"১০০% খাঁটি ও অর্গানিক।",packages:[{label:"২০০ গ্রাম",value:200,price:95},{label:"৫০০ গ্রাম",value:500,price:190}]},
+      {id:"p5",serial:"05",name:"ফুল ফাইবার লাল চাল",category:"চাল",description:"প্রাকৃতিক লাল চাল।",packages:[{label:"১ কেজি",value:1000,price:89}]},
+      {id:"p6",serial:"06",name:"PEOR খাঁটি ঘি",category:"অন্যান্য খাদ্যপণ্য",description:"অর্গানিক দানাদার ঘি।",packages:[{label:"৫০০ গ্রাম",value:500,price:700},{label:"১ কেজি",value:1000,price:1350}]},
+      {id:"p7",serial:"07",name:"তেঁতুল আচার",category:"অন্যান্য খাদ্যপণ্য",description:"ঘরোয়া স্বাদের আচার।",packages:[{label:"৫০০ গ্রাম",value:500,price:240},{label:"১ কেজি",value:1000,price:480}]},
+      {id:"p8",serial:"08",name:"চাকের খাঁটি মধু",category:"অন্যান্য খাদ্যপণ্য",description:"অপরিশোধিত মধু।",packages:[{label:"৫০০ গ্রাম",value:500,price:750},{label:"১ কেজি",value:1000,price:1400}]}
+    ];
 
-    let products = [];
+    const $ = id => document.getElementById(id);
+    let products = fallbackProducts;
+    let categoriesBuilt = false;
+
+    function initDistricts() {
+      const sel = $("district");
+      if (!sel || sel.options.length > 1) return;
+      districts.forEach(d => {
+        const o = document.createElement("option");
+        o.value = d;
+        o.textContent = d;
+        sel.appendChild(o);
+      });
+    }
+
     const serialText = p => String(p.serial || "").padStart(2, "0");
 
     function getPackages(p) {
       if (Array.isArray(p?.packages) && p.packages.length) return p.packages;
-      if (p?.price) return [{ label: p.unit || "১ কেজি", value: "1000", price: Number(p.price) }];
-      return [{ label: "১ কেজি", value: "1000", price: 0 }];
+      if (p?.price) return [{ label: p.unit || "১ কেজি", value: 1000, price: Number(p.price) }];
+      return [{ label: "১ কেজি", value: 1000, price: 0 }];
     }
 
     function calcDeliveryCharge(district, gramsPerPack, qty) {
@@ -106,13 +125,19 @@
       return base + Math.max(0, totalKg - 1) * 20;
     }
 
+    function buildCategories() {
+      const sel = $("categoryFilter");
+      const current = sel.value;
+      const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
+      sel.innerHTML = '<option value="">সব ক্যাটাগরি</option>' + cats.map(c => <option value="${c}">${c}</option>).join("");
+      if (cats.includes(current)) sel.value = current;
+      categoriesBuilt = true;
+    }
+
     function renderProducts() {
+      if (!categoriesBuilt) buildCategories();
       const term = ($("searchProduct").value || "").trim().toLowerCase();
       const cat = $("categoryFilter").value || "";
-      const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
-      const currentCat = $("categoryFilter").value;
-      $("categoryFilter").innerHTML = '<option value="">সব ক্যাটাগরি</option>' + cats.map(c => <option ${c===currentCat?"selected":""}>${c}</option>).join("");
-
       const list = products.filter(p =>
         (!term || (p.name || "").toLowerCase().includes(term) || serialText(p).includes(term)) &&
         (!cat || p.category === cat)
@@ -121,10 +146,17 @@
       $("productsGrid").innerHTML = list.length ? list.map(p => {
         const pkgs = getPackages(p);
         const pkgLine = pkgs.map(x => ${x.label}: ৳${Number(x.price).toLocaleString("en-BD")}).join(" | ");
-        return <article class="product"><div class="product-body"><span class="tag">সিরিয়াল ${serialText(p)} • ${p.category || "পণ্য"}</span><h3>${p.name}</h3><p>${p.description || ""}</p><div class="price">${pkgLine}</div><button class="btn primary" onclick="selectProduct('${p.id}')">অর্ডার করুন</button></div></article>;
+        return <article class="product"><div class="product-body"><span class="tag">সিরিয়াল ${serialText(p)} • ${p.category || "পণ্য"}</span><h3>${p.name}</h3><p>${p.description || ""}</p><div class="price">${pkgLine}</div><button class="btn primary" type="button" onclick="selectProduct('${p.id}')">অর্ডার করুন</button></div></article>;
       }).join("") : "<p class='muted'>কোনো পণ্য পাওয়া যায়নি।</p>";
 
+      const prevOrderProd = $("orderProduct").value;
       $("orderProduct").innerHTML = '<option value="">সিরিয়াল নির্বাচন করুন</option>' + products.map(p => <option value="${p.id}">${serialText(p)} — ${p.name}</option>).join("");
+      if (prevOrderProd && products.some(p => String(p.id) === String(prevOrderProd))) {
+        $("orderProduct").value = prevOrderProd;
+      } else if (products.length) {
+        $("orderProduct").value = products[0].id;
+      }
+      updatePackageSizes();
     }
 
     function updatePackageSizes() {
@@ -170,17 +202,24 @@
     $("district").addEventListener("change", updateOrderPrice);
 
     async function loadProducts() {
-      const { data, error } = await supabase.from("products").select("*").order("serial", { ascending: true });
-      if (error) {
-        $("productsStatus").textContent = "পণ্য লোড করতে সমস্যা হয়েছে: " + error.message;
-        return;
-      }
-      products = data || [];
-      $("productsStatus").textContent = মোট ${products.length}টি পণ্য লোড হয়েছে।;
+      initDistricts();
       renderProducts();
-      if (products.length) {
-        $("orderProduct").value = products[0].id;
-        updatePackageSizes();
+      try {
+        const res = await fetch(${SUPABASE_URL}/rest/v1/products?select=*&order=serial.asc, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: Bearer ${SUPABASE_ANON_KEY} }
+        });
+        if (!res.ok) throw new Error(HTTP ${res.status});
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          products = data;
+          categoriesBuilt = false;
+          $("productsStatus").textContent = Supabase থেকে ${products.length}টি পণ্য লোড হয়েছে।;
+          renderProducts();
+        } else {
+          $("productsStatus").textContent = "ডিফল্ট ক্যাটালগ দেখানো হচ্ছে (Supabase-এ রো খালি)।";
+        }
+      } catch (err) {
+        $("productsStatus").textContent = "ডিফল্ট ক্যাটালগ চালু আছে (Supabase সংযোগ যাচাই করুন: " + err.message + ")";
       }
     }
 
@@ -195,34 +234,29 @@
       const delivery = calcDeliveryCharge(f.district, pkg.value, qty);
       const total = subtotal + delivery;
 
-      const { error } = await supabase.from("orders").insert([{
-        customer_name: f.customer_name.trim(),
-        phone: f.phone.trim(),
-        district: f.district,
-        upazila: (f.upazila || "").trim(),
-        product_id: p.id,
-        product_serial: serialText(p),
-        product_name: p.name,
-        package_size: pkg.label,
-        quantity: qty,
-        subtotal,
-        delivery_charge: delivery,
-        total_price: total,
-        order_type: f.order_type,
-        address: (f.address || "").trim(),
-        status: "নতুন"
-      }]);
-
-      if (error) {
-        $("orderMessage").textContent = "অর্ডার জমা হয়নি: " + error.message;
-      } else {
-        $("orderMessage").textContent = অর্ডার জমা হয়েছে! মোট বিল: ৳${total.toLocaleString("en-BD")};
-        e.currentTarget.reset();
-        updatePackageSizes();
-      }
-    });
-
-    loadProducts();
-  </script>
-</body>
-</html>
+      try {
+        const res = await fetch(${SUPABASE_URL}/rest/v1/orders, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: Bearer ${SUPABASE_ANON_KEY},
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify([{
+            customer_name: f.customer_name.trim(),
+            phone: f.phone.trim(),
+            district: f.district,
+            upazila: (f.upazila || "").trim(),
+            product_id: p.id,
+            product_serial: serialText(p),
+            product_name: p.name,
+            package_size: pkg.label,
+            quantity: qty,
+            subtotal,
+            delivery_charge: delivery,
+            total_price: total,
+            order_type: f.order_type,
+            address: (f.address || "").trim(),
+            status: "নতুন"
+          }])
